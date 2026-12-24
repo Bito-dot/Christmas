@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas Eve - 2D Geometric Tree</title>
+    <!-- Load Tailwind CSS for layout and UI controls -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for elegant festive & cursive typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Mountains+of+Christmas:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #070b19 0%, #0f172a 45%, #1e293b 85%, #1e3a5f 100%);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-festive {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        #sky-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #stage {
+            position: relative;
+            z-index: 10;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 1rem 1.25rem;
+        }
+
+        #greeting {
+            opacity: 0;
+            transform: translateY(-16px) scale(0.95);
+            transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            text-shadow: 0 0 24px rgba(251, 191, 36, 0.45), 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        #greeting.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .tree-wrapper {
+            flex: 1;
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            min-height: 0;
+            padding-bottom: 0.5rem;
+        }
+
+        #tree-svg {
+            width: 100%;
+            height: 100%;
+            max-height: 70vh;
+            overflow: visible;
+        }
+
+        .shape-trunk {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            transform: scaleY(0);
+            opacity: 0;
+        }
+        .shape-trunk.animate {
+            animation: growTrunk 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes growTrunk {
+            0% { transform: scaleY(0); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .shape-tier {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            transform: translateY(28px) scale(0.72);
+            opacity: 0;
+        }
+        .shape-tier.animate {
+            animation: popTier 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes popTier {
+            0% { transform: translateY(28px) scale(0.72); opacity: 0; }
+            60% { opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .shape-ribbon {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+        }
+        .shape-ribbon.animate {
+            opacity: 1;
+            animation: drawRibbon 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes drawRibbon {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .shape-ornament {
+            transform-box: fill-box;
+            transform-origin: center center;
+            transform: scale(0);
+            opacity: 0;
+        }
+        .shape-ornament.animate {
+            animation: popOrnament 0.45s cubic-bezier(0.34, 1.8, 0.64, 1) forwards;
+        }
+        @keyframes popOrnament {
+            0% { transform: scale(0); opacity: 0; }
+            70% { opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .twinkle-on .ornament-bulb {
+            animation: bulbPulse 2.4s ease-in-out infinite alternate;
+        }
+        @keyframes bulbPulse {
+            0% { filter: brightness(0.92); }
+            100% { filter: brightness(1.22); }
+        }
+
+        .shape-star-group {
+            transform-box: fill-box;
+            transform-origin: center center;
+            transform: translateY(-45px) scale(0) rotate(-35deg);
+            opacity: 0;
+        }
+        .shape-star-group.animate {
+            animation: starDrop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes starDrop {
+            0% { transform: translateY(-45px) scale(0) rotate(-35deg); opacity: 0; }
+            55% { opacity: 1; }
+            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .star-glow {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center center;
+            transition: opacity 0.8s ease;
+        }
+        .star-glow.active {
+            opacity: 1;
+            animation: glowPulse 2.6s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% { transform: scale(0.92); opacity: 0.45; }
+            100% { transform: scale(1.12); opacity: 0.8; }
+        }
+
+        .present-node {
+            cursor: pointer;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            transform: translateY(18px) scale(0.86);
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .present-node.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .present-node.visible:hover {
+            transform: translateY(-5px) scale(1.04);
+        }
+
+        .ground-hill {
+            opacity: 0.95;
+        }
+
+        .controls-bar {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .ctrl-btn {
+            transition: all 0.2s ease;
+        }
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-1px);
+        }
+        .ctrl-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+        .ctrl-btn.active-toggle {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+        }
+
+        #gift-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(3, 7, 18, 0.72);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+        #gift-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .gift-stage {
+            position: relative;
+            width: min(94vw, 520px);
+            min-height: 490px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #flying-present-svg {
+            width: 230px;
+            height: 230px;
+            overflow: visible;
+            position: relative;
+            z-index: 20;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        #flying-present-svg .present-lid {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+
+        #gift-overlay.stage-open #flying-present-svg .present-lid {
+            transform: translateY(-76px) rotate(-14deg);
+            opacity: 0;
+        }
+
+        #gift-overlay.stage-open #flying-present-svg {
+            transform: translateY(155px) scale(0.76);
+            opacity: 0.25;
+        }
+
+        .letter-card {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 100%;
+            max-width: 490px;
+            background: #fdf8ee;
+            color: #1e293b;
+            border-radius: 18px;
+            padding: 1.25rem 1.35rem 1.15rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            border: 2px solid #e7d8b5;
+            z-index: 30;
+            opacity: 0;
+            transform: translateY(90px) scaleY(0.18) scaleX(0.84);
+            transform-origin: center center;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.45s ease,
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .letter-card::before,
+        .letter-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(180, 145, 92, 0.35), transparent);
+            pointer-events: none;
+        }
+        .letter-card::before { top: 33.3%; }
+        .letter-card::after { top: 66.6%; }
+
+        #gift-overlay.stage-unfold .letter-card {
+            opacity: 1;
+            transform: translateY(0) scaleY(1) scaleX(1);
+            pointer-events: auto;
+        }
+
+        #letter-flower-svg {
+            opacity: 0;
+            transform: scale(0.55) rotate(-12deg);
+            transform-origin: center;
+            transition: opacity 0.55s ease 0.25s, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+        }
+        #gift-overlay.stage-unfold #letter-flower-svg {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .cursive-line {
+            display: block;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.65rem;
+            line-height: 1.38;
+            color: #1e293b;
+            white-space: pre-wrap;
+            clip-path: inset(0 100% 0 0);
+            opacity: 0;
+            transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .cursive-line.written {
+            clip-path: inset(0 0 0 0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="twinkle-on">
+
+    <!-- Background 2D Canvas for Twinkling Sky Stars & Falling Circular Snowflakes -->
+    <canvas id="sky-canvas"></canvas>
+
+    <!-- Main Interactive Stage -->
+    <main id="stage">
+
+        <!-- Festive Greeting (Fades in after the Star settles) -->
+        <header class="text-center pt-2 sm:pt-4 pointer-events-none select-none">
+            <div id="greeting">
+                <h1 class="font-festive text-4xl sm:text-6xl font-bold tracking-wide text-amber-200 leading-tight">
+                    Merry Christmas Eve
+                </h1>
+                <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-slate-200/80 mt-1 font-medium">
+                    Happy Holidays &amp; Warm Wishes
+                </p>
+                <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-slate-200/80 mt-1 font-medium">
+                    A little something special for you two
+                </p>
+            </div>
+        </header>
+
+        <!-- Pure 2D Geometric Christmas Tree + Left/Right Presents (SVG) -->
+        <section class="tree-wrapper" aria-label="Animated 2D Geometric Christmas Tree with Presents">
+            <svg id="tree-svg" viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="starHaloGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+                        <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Cozy Snowy Ground Hill (2D flat rounded ellipse) -->
+                <ellipse class="ground-hill" cx="280" cy="488" rx="285" ry="38" fill="#e2e8f0" />
+                <ellipse class="ground-hill" cx="280" cy="494" rx="275" ry="32" fill="#f8fafc" />
+
+                <!-- Subtle 2D flat tree shadow on snow -->
+                <ellipse id="tree-shadow" cx="280" cy="462" rx="108" ry="10" fill="#cbd5e1" opacity="0.65" />
+
+                <!-- STAGE 1: RECTANGULAR TRUNK -->
+                <g id="stage-trunk">
+                    <rect id="trunk-rect" class="shape-trunk" x="256" y="400" width="48" height="64" rx="4" fill="#5c3a21" />
+                    <rect class="shape-trunk" x="264" y="402" width="12" height="60" rx="2" fill="#6f4729" opacity="0.8" />
+                </g>
+
+                <!-- STAGE 2: 4 FOLIAGE TIERS (3 Trapezoids + Top Triangle) -->
+                <g id="stage-foliage">
+                    <polygon id="tier-1" class="shape-tier" points="152,408 408,408 366,326 194,326" fill="#14532d" />
+                    <polygon class="shape-tier" points="280,408 408,408 366,326 280,326" fill="#0f3f22" opacity="0.45" />
+
+                    <polygon id="tier-2" class="shape-tier" points="174,332 386,332 348,256 212,256" fill="#166534" />
+                    <polygon class="shape-tier" points="280,332 386,332 348,256 280,256" fill="#14532d" opacity="0.45" />
+
+                    <polygon id="tier-3" class="shape-tier" points="198,262 362,262 326,188 234,188" fill="#15803d" />
+                    <polygon class="shape-tier" points="280,262 362,262 326,188 280,188" fill="#166534" opacity="0.45" />
+
+                    <polygon id="tier-4" class="shape-tier" points="220,196 340,196 280,98" fill="#16a34a" />
+                    <polygon class="shape-tier" points="280,196 340,196 280,98" fill="#15803d" opacity="0.4" />
+                </g>
+
+                <!-- STAGE 3: CURVED 2D RIBBON GARLANDS -->
+                <g id="stage-ribbons">
+                    <path id="ribbon-1" class="shape-ribbon" d="M 172,380 Q 280,418 388,368" stroke="#dc2626" stroke-width="11" />
+                    <path id="ribbon-1-trim" class="shape-ribbon" d="M 172,380 Q 280,418 388,368" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 10" />
+
+                    <path id="ribbon-2" class="shape-ribbon" d="M 190,308 Q 280,342 370,296" stroke="#f59e0b" stroke-width="9.5" />
+                    <path id="ribbon-2-trim" class="shape-ribbon" d="M 190,308 Q 280,342 370,296" stroke="#fef3c7" stroke-width="2" />
+
+                    <path id="ribbon-3" class="shape-ribbon" d="M 214,238 Q 280,266 346,228" stroke="#ef4444" stroke-width="8" />
+                    <path id="ribbon-3-trim" class="shape-ribbon" d="M 214,238 Q 280,266 346,228" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 9" />
+
+                    <path id="ribbon-4" class="shape-ribbon" d="M 238,172 Q 280,192 322,164" stroke="#f59e0b" stroke-width="6.5" />
+                </g>
+
+                <!-- STAGE 4: 2D CHRISTMAS BALL ORNAMENTS -->
+                <g id="stage-ornaments"></g>
+
+                <!-- STAGE 5: 2D GOLDEN 5-POINTED STAR -->
+                <g id="stage-star">
+                    <circle id="star-halo" class="star-glow" cx="280" cy="86" r="56" fill="url(#starHaloGrad)" />
+                    <g id="star-group" class="shape-star-group">
+                        <polygon points="280,50 290,74 316,76 296,93 302,118 280,104 258,118 264,93 244,76 270,74"
+                                 fill="#facc15" stroke="#fef08a" stroke-width="2" stroke-linejoin="round" />
+                        <polygon points="280,63 286,78 302,79 290,90 294,105 280,97 266,105 270,90 258,79 274,78"
+                                 fill="#fef08a" opacity="0.7" />
+                    </g>
+                </g>
+
+                <!-- STAGE 6: LEFT & RIGHT 2D PRESENTS -->
+                <g id="present-lavy" class="present-node" role="button" tabindex="0" aria-label="Open present for Lavy">
+                    <ellipse cx="76" cy="466" rx="44" ry="7" fill="#cbd5e1" opacity="0.75" />
+                    <rect x="36" y="408" width="80" height="56" rx="5" fill="#7c3aed" />
+                    <rect x="76" y="408" width="40" height="56" rx="5" fill="#6d28d9" opacity="0.45" />
+                    <rect x="70" y="408" width="12" height="56" fill="#fef08a" />
+                    <rect x="36" y="428" width="80" height="10" fill="#fef08a" />
+                    <rect x="31" y="396" width="90" height="16" rx="4" fill="#8b5cf6" />
+                    <rect x="70" y="396" width="12" height="16" fill="#fde047" />
+                    <polygon points="76,396 54,380 63,396" fill="#fef08a" />
+                    <polygon points="76,396 98,380 89,396" fill="#fef08a" />
+                    <line x1="94" y1="404" x2="112" y2="386" stroke="#fde68a" stroke-width="2" />
+                    <rect x="86" y="366" width="66" height="22" rx="5" fill="#fdf8ee" stroke="#d97706" stroke-width="1.5" />
+                    <text x="119" y="381" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">To Lavy</text>
+                </g>
+
+                <g id="present-nym" class="present-node" role="button" tabindex="0" aria-label="Open present for Nym">
+                    <ellipse cx="484" cy="466" rx="44" ry="7" fill="#cbd5e1" opacity="0.75" />
+                    <rect x="444" y="408" width="80" height="56" rx="5" fill="#0d9488" />
+                    <rect x="484" y="408" width="40" height="56" rx="5" fill="#0f766e" opacity="0.45" />
+                    <rect x="478" y="408" width="12" height="56" fill="#fda4af" />
+                    <rect x="444" y="428" width="80" height="10" fill="#fda4af" />
+                    <rect x="439" y="396" width="90" height="16" rx="4" fill="#14b8a6" />
+                    <rect x="478" y="396" width="12" height="16" fill="#fb7185" />
+                    <polygon points="484,396 462,380 471,396" fill="#fda4af" />
+                    <polygon points="484,396 506,380 497,396" fill="#fda4af" />
+                    <line x1="466" y1="404" x2="448" y2="386" stroke="#fda4af" stroke-width="2" />
+                    <rect x="408" y="366" width="66" height="22" rx="5" fill="#fdf8ee" stroke="#e11d48" stroke-width="1.5" />
+                    <text x="441" y="381" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">To Nym</text>
+                </g>
+            </svg>
+        </section>
+
+        <!-- Minimal Unobtrusive Controls -->
+        <footer class="w-full flex justify-center pb-1">
+            <div class="controls-bar rounded-full px-3 py-2 flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-100">
+                <button id="btn-replay" class="ctrl-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 font-medium cursor-pointer" title="Replay the build animation">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Replay</span>
+                </button>
+
+                <div class="w-px h-4 bg-white/20"></div>
+
+                <button id="btn-snow" class="ctrl-btn active-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-transparent font-medium cursor-pointer" title="Toggle falling snow">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="22" />
+                        <line x1="2" y1="12" x2="22" y2="12" />
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+                    </svg>
+                    <span class="hidden sm:inline">Snow</span>
+                </button>
+
+                <button id="btn-twinkle" class="ctrl-btn active-toggle flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-transparent font-medium cursor-pointer" title="Toggle star &amp; ornament twinkle">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                    </svg>
+                    <span class="hidden sm:inline">Twinkle</span>
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         PRESENT UNBOXING, UNFOLDING LETTER & CURSIVE INK OVERLAY
+         ========================================================= -->
+    <div id="gift-overlay" aria-modal="true" role="dialog" aria-labelledby="letter-title">
+        <div class="gift-stage">
+            <!-- Animated 2D Present Box -->
+            <svg id="flying-present-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="100" cy="176" rx="66" ry="11" fill="#0f172a" opacity="0.45" />
+                <g class="present-body">
+                    <rect id="fly-box" x="40" y="84" width="120" height="88" rx="8" fill="#7c3aed" />
+                    <rect id="fly-ribbon-v" x="92" y="84" width="16" height="88" fill="#fef08a" />
+                    <rect id="fly-ribbon-h" x="40" y="118" width="120" height="14" fill="#fef08a" />
+                </g>
+                <g class="present-lid">
+                    <rect id="fly-lid" x="32" y="64" width="136" height="24" rx="6" fill="#8b5cf6" />
+                    <rect id="fly-lid-ribbon" x="92" y="64" width="16" height="24" fill="#fde047" />
+                    <polygon id="fly-bow-l" points="100,64 66,40 80,64" fill="#fef08a" />
+                    <polygon id="fly-bow-r" points="100,64 134,40 120,64" fill="#fef08a" />
+                </g>
+            </svg>
+
+            <!-- Unfolding 2D Letter Card (Read-Only) -->
+            <article class="letter-card">
+                <div class="flex items-start justify-between gap-3 border-b border-amber-200 pb-2.5 mb-3">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.2em] text-amber-700 font-semibold">Christmas Eve Letter</p>
+                        <h2 id="letter-title" class="font-festive text-3xl font-bold text-slate-900 leading-none mt-1">To Lavy</h2>
+                    </div>
+
+                    <!-- Pure 2D Flower Attachment (Lavender for Lavy, Lotus for Nym) -->
+                    <svg id="letter-flower-svg" class="w-24 h-20 shrink-0 overflow-visible" viewBox="0 0 120 100" aria-label="Attached 2D flower">
+                        <g id="flower-lavender">
+                            <rect x="57" y="42" width="4" height="52" rx="2" fill="#4d7c0f" transform="rotate(-14 59 70)" />
+                            <rect x="34" y="54" width="4" height="40" rx="2" fill="#65a30d" transform="rotate(-28 36 74)" />
+                            <rect x="82" y="54" width="4" height="40" rx="2" fill="#65a30d" transform="rotate(8 84 74)" />
+                            <polygon points="56,76 42,66 50,82" fill="#65a30d" />
+                            <polygon points="62,74 78,64 70,82" fill="#4d7c0f" />
+                            <circle cx="57" cy="40" r="6" fill="#a855f7" />
+                            <circle cx="50" cy="31" r="6.5" fill="#9333ea" />
+                            <circle cx="62" cy="28" r="6.5" fill="#c084fc" />
+                            <circle cx="53" cy="19" r="6" fill="#7e22ce" />
+                            <circle cx="63" cy="16" r="5.5" fill="#a855f7" />
+                            <polygon points="58,6 64,12 58,18 52,12" fill="#d8b4fe" />
+                            <circle cx="33" cy="52" r="5.5" fill="#a855f7" />
+                            <circle cx="28" cy="43" r="5.5" fill="#9333ea" />
+                            <circle cx="85" cy="52" r="5.5" fill="#c084fc" />
+                            <circle cx="91" cy="43" r="5" fill="#9333ea" />
+                        </g>
+
+                        <g id="flower-nym-lotus" style="display: none;">
+                            <ellipse cx="60" cy="84" rx="34" ry="8" fill="#15803d" />
+                            <polygon points="60,84 82,78 92,85" fill="#0f172a" opacity="0.25" />
+                            <polygon points="60,82 22,64 38,44" fill="#f472b6" />
+                            <polygon points="60,82 98,64 82,44" fill="#ec4899" />
+                            <polygon points="60,82 34,42 52,24" fill="#f9a8d4" />
+                            <polygon points="60,82 86,42 68,24" fill="#f472b6" />
+                            <polygon points="60,82 46,34 60,16 74,34" fill="#fbcfe8" />
+                            <circle cx="60" cy="64" r="7" fill="#facc15" />
+                            <circle cx="57" cy="62" r="1.5" fill="#b45309" />
+                            <circle cx="61" cy="62" r="1.5" fill="#b45309" />
+                            <circle cx="59" cy="66" r="1.5" fill="#b45309" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Cursive Ink Sweep View -->
+                <div id="cursive-view" class="min-h-[175px] rounded-xl border border-amber-200/80 bg-white/75 px-4 py-3 flex flex-col justify-center gap-1"></div>
+
+                <div class="flex items-center justify-between gap-2 mt-3">
+                    <button id="btn-replay-ink" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200/70 cursor-pointer">
+                        Replay Ink
+                    </button>
+                    <button id="btn-close-gift" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-amber-200 hover:bg-slate-800 cursor-pointer">
+                        Close
+                    </button>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('sky-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = 0;
+        let height = 0;
+        let snowEnabled = true;
+        let twinkleEnabled = true;
+
+        const stars = [];
+        const snowflakes = [];
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            initParticles();
+        }
+
+        function initParticles() {
+            stars.length = 0;
+            snowflakes.length = 0;
+
+            const starCount = Math.min(90, Math.floor((width * height) / 11000));
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height * 0.78,
+                    r: Math.random() * 1.8 + 0.6,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.025 + 0.008,
+                    baseAlpha: Math.random() * 0.55 + 0.25
+                });
+            }
+
+            const flakeCount = Math.min(75, Math.floor(width / 16));
+            for (let i = 0; i < flakeCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.8 + 1.2,
+                    vy: Math.random() * 0.85 + 0.35,
+                    vx: Math.random() * 0.5 - 0.25,
+                    driftPhase: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.6 + 0.25
+                });
+            }
+        }
+
+        function renderSky() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (const s of stars) {
+                let alpha = s.baseAlpha;
+                if (twinkleEnabled) {
+                    s.phase += s.speed;
+                    alpha = s.baseAlpha + Math.sin(s.phase) * 0.32;
+                    alpha = Math.max(0.08, Math.min(1, alpha));
+                }
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+                ctx.fill();
+            }
+
+            if (snowEnabled) {
+                for (const f of snowflakes) {
+                    f.driftPhase += 0.015;
+                    f.y += f.vy;
+                    f.x += f.vx + Math.sin(f.driftPhase) * 0.25;
+
+                    if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+                    if (f.x > width + 8) f.x = -8;
+                    if (f.x < -8) f.x = width + 8;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(241, 245, 249, ${f.alpha.toFixed(2)})`;
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(renderSky);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        requestAnimationFrame(renderSky);
+
+        const ornamentData = [
+            { x: 198, y: 392, r: 9.5, color: '#ef4444' },
+            { x: 250, y: 356, r: 8.5, color: '#facc15' },
+            { x: 304, y: 394, r: 9,   color: '#38bdf8' },
+            { x: 354, y: 354, r: 9,   color: '#f472b6' },
+            { x: 378, y: 394, r: 8.5, color: '#fbbf24' },
+            { x: 220, y: 290, r: 8.5, color: '#38bdf8' },
+            { x: 264, y: 320, r: 8,   color: '#ef4444' },
+            { x: 316, y: 286, r: 8.5, color: '#a78bfa' },
+            { x: 346, y: 318, r: 7.5, color: '#facc15' },
+            { x: 244, y: 222, r: 7.5, color: '#f472b6' },
+            { x: 284, y: 248, r: 7.5, color: '#fbbf24' },
+            { x: 322, y: 218, r: 7.5, color: '#ef4444' },
+            { x: 260, y: 158, r: 6.5, color: '#38bdf8' },
+            { x: 298, y: 152, r: 6.5, color: '#facc15' }
+        ];
+
+        const ornamentsContainer = document.getElementById('stage-ornaments');
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        function buildOrnaments() {
+            ornamentsContainer.innerHTML = '';
+            ornamentData.forEach((o, idx) => {
+                const g = document.createElementNS(SVG_NS, 'g');
+                g.classList.add('shape-ornament');
+                g.dataset.index = idx;
+
+                const cap = document.createElementNS(SVG_NS, 'rect');
+                cap.setAttribute('x', o.x - o.r * 0.35);
+                cap.setAttribute('y', o.y - o.r - 2.5);
+                cap.setAttribute('width', o.r * 0.7);
+                cap.setAttribute('height', 4);
+                cap.setAttribute('rx', 1);
+                cap.setAttribute('fill', '#e2e8f0');
+
+                const bulb = document.createElementNS(SVG_NS, 'circle');
+                bulb.setAttribute('cx', o.x);
+                bulb.setAttribute('cy', o.y);
+                bulb.setAttribute('r', o.r);
+                bulb.setAttribute('fill', o.color);
+                bulb.classList.add('ornament-bulb');
+                bulb.style.animationDelay = `${(idx % 5) * 0.35}s`;
+
+                const shine = document.createElementNS(SVG_NS, 'circle');
+                shine.setAttribute('cx', o.x - o.r * 0.3);
+                shine.setAttribute('cy', o.y - o.r * 0.3);
+                shine.setAttribute('r', o.r * 0.24);
+                shine.setAttribute('fill', '#ffffff');
+                shine.setAttribute('opacity', '0.65');
+
+                g.appendChild(cap);
+                g.appendChild(bulb);
+                g.appendChild(shine);
+                ornamentsContainer.appendChild(g);
+            });
+        }
+
+        let timers = [];
+
+        function clearTimers() {
+            timers.forEach(id => clearTimeout(id));
+            timers = [];
+        }
+
+        function schedule(fn, delayMs) {
+            timers.push(setTimeout(fn, delayMs));
+        }
+
+        function resetRibbons() {
+            document.querySelectorAll('.shape-ribbon').forEach(path => {
+                path.classList.remove('animate');
+                const length = path.getTotalLength();
+                path.style.strokeDasharray = `${length}`;
+                path.style.strokeDashoffset = `${length}`;
+            });
+        }
+
+        function resetScene() {
+            clearTimers();
+            document.getElementById('greeting').classList.remove('visible');
+            document.getElementById('present-lavy').classList.remove('visible');
+            document.getElementById('present-nym').classList.remove('visible');
+
+            document.querySelectorAll('.shape-trunk, .shape-tier').forEach(el => {
+                el.classList.remove('animate');
+                void el.offsetWidth;
+            });
+
+            resetRibbons();
+            buildOrnaments();
+
+            document.getElementById('star-group').classList.remove('animate');
+            document.getElementById('star-halo').classList.remove('active');
+        }
+
+        function playSequence() {
+            resetScene();
+            let t = 250;
+
+            schedule(() => {
+                document.querySelectorAll('.shape-trunk').forEach(el => el.classList.add('animate'));
+            }, t);
+            t += 680;
+
+            const tierIds = ['tier-1', 'tier-2', 'tier-3', 'tier-4'];
+            tierIds.forEach((id, i) => {
+                schedule(() => {
+                    const mainTier = document.getElementById(id);
+                    if (mainTier) {
+                        mainTier.classList.add('animate');
+                        const shadowHalf = mainTier.nextElementSibling;
+                        if (shadowHalf && shadowHalf.classList.contains('shape-tier')) shadowHalf.classList.add('animate');
+                    }
+                }, t + i * 440);
+            });
+            t += tierIds.length * 440 + 380;
+
+            const ribbonGroups = [
+                ['ribbon-1', 'ribbon-1-trim'],
+                ['ribbon-2', 'ribbon-2-trim'],
+                ['ribbon-3', 'ribbon-3-trim'],
+                ['ribbon-4']
+            ];
+            ribbonGroups.forEach((ids, i) => {
+                schedule(() => {
+                    ids.forEach(id => {
+                        const r = document.getElementById(id);
+                        if (!r) return;
+                        if (id === 'ribbon-1-trim' || id === 'ribbon-3-trim') {
+                            r.style.strokeDasharray = '6 10';
+                            r.style.strokeDashoffset = '0';
+                            r.style.opacity = '0';
+                            r.style.transition = 'opacity 0.6s ease 0.25s';
+                            requestAnimationFrame(() => { r.style.opacity = '0.9'; });
+                        } else {
+                            r.classList.add('animate');
+                        }
+                    });
+                }, t + i * 320);
+            });
+            t += ribbonGroups.length * 320 + 550;
+
+            document.querySelectorAll('.shape-ornament').forEach((node, i) => {
+                schedule(() => node.classList.add('animate'), t + i * 95);
+            });
+            t += ornamentData.length * 95 + 420;
+
+            schedule(() => document.getElementById('star-group').classList.add('animate'), t);
+            schedule(() => {
+                document.getElementById('star-halo').classList.add('active');
+                document.getElementById('greeting').classList.add('visible');
+                document.getElementById('present-lavy').classList.add('visible');
+                document.getElementById('present-nym').classList.add('visible');
+            }, t + 550);
+        }
+
+        const giftConfigs = {
+            lavy: {
+                title: 'To Lavy',
+                message: 'Merry Christmas, Lavy!\nWe have experienced happiness and sadness together, but we continue to move forward stronger than ever. \nWishing our friendship stays strong \nI hope 2027 brings you more joy and laughter. \n From Darren',
+                box: '#7c3aed',
+                lid: '#8b5cf6',
+                ribbon: '#fef08a',
+                lidRibbon: '#fde047',
+                flowerId: 'flower-lavender'
+            },
+            nym: {
+                title: 'To Nym',
+                message: 'Merry Christmas, Nym!\nYou have gone through so many ups and downs this year, \nbut you are still here standing strong and I am proud of you. \nCheers to another year of friendship and hope 2027 is better for us. \n From Darren',
+                box: '#0d9488',
+                lid: '#14b8a6',
+                ribbon: '#fda4af',
+                lidRibbon: '#fb7185',
+                flowerId: 'flower-nym-lotus'
+            }
+        };
+
+        const overlay = document.getElementById('gift-overlay');
+        const letterTitle = document.getElementById('letter-title');
+        const cursiveView = document.getElementById('cursive-view');
+
+        let activeRecipient = null;
+        let openTimers = [];
+
+        function clearOpenTimers() {
+            openTimers.forEach(id => clearTimeout(id));
+            openTimers = [];
+        }
+
+        function applyPresentPalette(cfg) {
+            document.getElementById('fly-box').setAttribute('fill', cfg.box);
+            document.getElementById('fly-lid').setAttribute('fill', cfg.lid);
+            document.getElementById('fly-ribbon-v').setAttribute('fill', cfg.ribbon);
+            document.getElementById('fly-ribbon-h').setAttribute('fill', cfg.ribbon);
+            document.getElementById('fly-lid-ribbon').setAttribute('fill', cfg.lidRibbon);
+            document.getElementById('fly-bow-l').setAttribute('fill', cfg.ribbon);
+            document.getElementById('fly-bow-r').setAttribute('fill', cfg.ribbon);
+
+            document.getElementById('flower-lavender').style.display = cfg.flowerId === 'flower-lavender' ? 'block' : 'none';
+            document.getElementById('flower-nym-lotus').style.display = cfg.flowerId === 'flower-nym-lotus' ? 'block' : 'none';
+        }
+
+        function renderCursiveLines(text, animate = true) {
+            cursiveView.innerHTML = '';
+            const lines = (text || ' ').split('\n');
+            const spans = lines.map((line) => {
+                const span = document.createElement('span');
+                span.className = 'cursive-line';
+                span.textContent = line || ' ';
+                cursiveView.appendChild(span);
+                return span;
+            });
+
+            if (!animate) {
+                spans.forEach(s => s.classList.add('written'));
+                return;
+            }
+
+            spans.forEach((span, idx) => {
+                openTimers.push(setTimeout(() => {
+                    span.classList.add('written');
+                }, idx * 520));
+            });
+        }
+
+        function openPresent(recipient) {
+            const cfg = giftConfigs[recipient];
+            if (!cfg) return;
+            activeRecipient = recipient;
+            clearOpenTimers();
+
+            applyPresentPalette(cfg);
+            letterTitle.textContent = cfg.title;
+            renderCursiveLines(cfg.message, false);
+
+            overlay.classList.remove('stage-open', 'stage-unfold');
+            overlay.classList.add('open');
+
+            openTimers.push(setTimeout(() => overlay.classList.add('stage-open'), 420));
+
+            openTimers.push(setTimeout(() => overlay.classList.add('stage-unfold'), 1020));
+
+            openTimers.push(setTimeout(() => renderCursiveLines(cfg.message, true), 1750));
+        }
+
+        function closePresent() {
+            clearOpenTimers();
+            overlay.classList.remove('stage-unfold', 'stage-open', 'open');
+            activeRecipient = null;
+        }
+
+        ['present-lavy', 'present-nym'].forEach(id => {
+            const el = document.getElementById(id);
+            const who = id.endsWith('lavy') ? 'lavy' : 'nym';
+            el.addEventListener('click', () => openPresent(who));
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openPresent(who);
+                }
+            });
+        });
+
+        document.getElementById('btn-replay-ink').addEventListener('click', () => {
+            if (!activeRecipient) return;
+            clearOpenTimers();
+            renderCursiveLines(giftConfigs[activeRecipient].message, true);
+        });
+
+        document.getElementById('btn-close-gift').addEventListener('click', closePresent);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closePresent(); });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('open')) closePresent();
+        });
+
+        document.getElementById('btn-replay').addEventListener('click', () => {
+            closePresent();
+            playSequence();
+        });
+
+        const btnSnow = document.getElementById('btn-snow');
+        btnSnow.addEventListener('click', () => {
+            snowEnabled = !snowEnabled;
+            btnSnow.classList.toggle('active-toggle', snowEnabled);
+        });
+
+        const btnTwinkle = document.getElementById('btn-twinkle');
+        btnTwinkle.addEventListener('click', () => {
+            twinkleEnabled = !twinkleEnabled;
+            btnTwinkle.classList.toggle('active-toggle', twinkleEnabled);
+            document.body.classList.toggle('twinkle-on', twinkleEnabled);
+        });
+
+        window.addEventListener('load', playSequence);
+    </script>
+</body>
+</html>
