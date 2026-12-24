@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Merry Christmas Eve - 2D Geometric Tree</title>
-    <!-- Load Tailwind CSS for layout and UI controls -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Google Fonts for elegant festive & cursive typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Mountains+of+Christmas:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -241,8 +239,9 @@
 
         .gift-stage {
             position: relative;
-            width: min(94vw, 520px);
-            min-height: 490px;
+            width: min(94vw, 540px);
+            min-height: 440px;
+            max-height: 90dvh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -274,11 +273,12 @@
         }
 
         .letter-card {
-            position: absolute;
-            inset: 0;
-            margin: auto;
+            position: relative;
             width: 100%;
-            max-width: 490px;
+            max-width: 520px;
+            max-height: 86dvh;
+            display: flex;
+            flex-direction: column;
             background: #fdf8ee;
             color: #1e293b;
             border-radius: 18px;
@@ -287,10 +287,10 @@
             border: 2px solid #e7d8b5;
             z-index: 30;
             opacity: 0;
+            position: absolute;
             transform: translateY(90px) scaleY(0.18) scaleX(0.84);
             transform-origin: center center;
             pointer-events: none;
-            overflow: hidden;
             transition: opacity 0.45s ease,
                         transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -325,16 +325,33 @@
             transform: scale(1) rotate(0deg);
         }
 
+        #cursive-view {
+            flex: 1;
+            min-height: 175px;
+            max-height: min(48dvh, 340px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(180, 130, 60, 0.45) transparent;
+        }
+        #cursive-view::-webkit-scrollbar {
+            width: 6px;
+        }
+        #cursive-view::-webkit-scrollbar-thumb {
+            background: rgba(180, 130, 60, 0.45);
+            border-radius: 999px;
+        }
+
         .cursive-line {
             display: block;
             font-family: 'Dancing Script', cursive;
-            font-size: 1.65rem;
-            line-height: 1.38;
+            font-size: clamp(1.3rem, 3.2vw, 1.65rem);
+            line-height: 1.42;
             color: #1e293b;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
             clip-path: inset(0 100% 0 0);
             opacity: 0;
-            transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
         }
         .cursive-line.written {
             clip-path: inset(0 0 0 0);
@@ -344,13 +361,10 @@
 </head>
 <body class="twinkle-on">
 
-    <!-- Background 2D Canvas for Twinkling Sky Stars & Falling Circular Snowflakes -->
     <canvas id="sky-canvas"></canvas>
 
-    <!-- Main Interactive Stage -->
     <main id="stage">
 
-        <!-- Festive Greeting (Fades in after the Star settles) -->
         <header class="text-center pt-2 sm:pt-4 pointer-events-none select-none">
             <div id="greeting">
                 <h1 class="font-festive text-4xl sm:text-6xl font-bold tracking-wide text-amber-200 leading-tight">
@@ -359,13 +373,9 @@
                 <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-slate-200/80 mt-1 font-medium">
                     Happy Holidays &amp; Warm Wishes
                 </p>
-                <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-slate-200/80 mt-1 font-medium">
-                    A little something special for you two
-                </p>
             </div>
         </header>
 
-        <!-- Pure 2D Geometric Christmas Tree + Left/Right Presents (SVG) -->
         <section class="tree-wrapper" aria-label="Animated 2D Geometric Christmas Tree with Presents">
             <svg id="tree-svg" viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -376,20 +386,16 @@
                     </radialGradient>
                 </defs>
 
-                <!-- Cozy Snowy Ground Hill (2D flat rounded ellipse) -->
                 <ellipse class="ground-hill" cx="280" cy="488" rx="285" ry="38" fill="#e2e8f0" />
                 <ellipse class="ground-hill" cx="280" cy="494" rx="275" ry="32" fill="#f8fafc" />
 
-                <!-- Subtle 2D flat tree shadow on snow -->
                 <ellipse id="tree-shadow" cx="280" cy="462" rx="108" ry="10" fill="#cbd5e1" opacity="0.65" />
 
-                <!-- STAGE 1: RECTANGULAR TRUNK -->
                 <g id="stage-trunk">
                     <rect id="trunk-rect" class="shape-trunk" x="256" y="400" width="48" height="64" rx="4" fill="#5c3a21" />
                     <rect class="shape-trunk" x="264" y="402" width="12" height="60" rx="2" fill="#6f4729" opacity="0.8" />
                 </g>
 
-                <!-- STAGE 2: 4 FOLIAGE TIERS (3 Trapezoids + Top Triangle) -->
                 <g id="stage-foliage">
                     <polygon id="tier-1" class="shape-tier" points="152,408 408,408 366,326 194,326" fill="#14532d" />
                     <polygon class="shape-tier" points="280,408 408,408 366,326 280,326" fill="#0f3f22" opacity="0.45" />
@@ -404,7 +410,6 @@
                     <polygon class="shape-tier" points="280,196 340,196 280,98" fill="#15803d" opacity="0.4" />
                 </g>
 
-                <!-- STAGE 3: CURVED 2D RIBBON GARLANDS -->
                 <g id="stage-ribbons">
                     <path id="ribbon-1" class="shape-ribbon" d="M 172,380 Q 280,418 388,368" stroke="#dc2626" stroke-width="11" />
                     <path id="ribbon-1-trim" class="shape-ribbon" d="M 172,380 Q 280,418 388,368" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 10" />
@@ -418,10 +423,8 @@
                     <path id="ribbon-4" class="shape-ribbon" d="M 238,172 Q 280,192 322,164" stroke="#f59e0b" stroke-width="6.5" />
                 </g>
 
-                <!-- STAGE 4: 2D CHRISTMAS BALL ORNAMENTS -->
                 <g id="stage-ornaments"></g>
 
-                <!-- STAGE 5: 2D GOLDEN 5-POINTED STAR -->
                 <g id="stage-star">
                     <circle id="star-halo" class="star-glow" cx="280" cy="86" r="56" fill="url(#starHaloGrad)" />
                     <g id="star-group" class="shape-star-group">
@@ -432,7 +435,6 @@
                     </g>
                 </g>
 
-                <!-- STAGE 6: LEFT & RIGHT 2D PRESENTS -->
                 <g id="present-lavy" class="present-node" role="button" tabindex="0" aria-label="Open present for Lavy">
                     <ellipse cx="76" cy="466" rx="44" ry="7" fill="#cbd5e1" opacity="0.75" />
                     <rect x="36" y="408" width="80" height="56" rx="5" fill="#7c3aed" />
@@ -465,7 +467,6 @@
             </svg>
         </section>
 
-        <!-- Minimal Unobtrusive Controls -->
         <footer class="w-full flex justify-center pb-1">
             <div class="controls-bar rounded-full px-3 py-2 flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-100">
                 <button id="btn-replay" class="ctrl-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 font-medium cursor-pointer" title="Replay the build animation">
@@ -498,12 +499,8 @@
         </footer>
     </main>
 
-    <!-- =========================================================
-         PRESENT UNBOXING, UNFOLDING LETTER & CURSIVE INK OVERLAY
-         ========================================================= -->
     <div id="gift-overlay" aria-modal="true" role="dialog" aria-labelledby="letter-title">
         <div class="gift-stage">
-            <!-- Animated 2D Present Box -->
             <svg id="flying-present-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
                 <ellipse cx="100" cy="176" rx="66" ry="11" fill="#0f172a" opacity="0.45" />
                 <g class="present-body">
@@ -519,15 +516,13 @@
                 </g>
             </svg>
 
-            <!-- Unfolding 2D Letter Card (Read-Only) -->
             <article class="letter-card">
-                <div class="flex items-start justify-between gap-3 border-b border-amber-200 pb-2.5 mb-3">
+                <div class="flex items-start justify-between gap-3 border-b border-amber-200 pb-2.5 mb-3 shrink-0">
                     <div>
                         <p class="text-[11px] uppercase tracking-[0.2em] text-amber-700 font-semibold">Christmas Eve Letter</p>
                         <h2 id="letter-title" class="font-festive text-3xl font-bold text-slate-900 leading-none mt-1">To Lavy</h2>
                     </div>
 
-                    <!-- Pure 2D Flower Attachment (Lavender for Lavy, Lotus for Nym) -->
                     <svg id="letter-flower-svg" class="w-24 h-20 shrink-0 overflow-visible" viewBox="0 0 120 100" aria-label="Attached 2D flower">
                         <g id="flower-lavender">
                             <rect x="57" y="42" width="4" height="52" rx="2" fill="#4d7c0f" transform="rotate(-14 59 70)" />
@@ -563,10 +558,9 @@
                     </svg>
                 </div>
 
-                <!-- Cursive Ink Sweep View -->
-                <div id="cursive-view" class="min-h-[175px] rounded-xl border border-amber-200/80 bg-white/75 px-4 py-3 flex flex-col justify-center gap-1"></div>
+                <div id="cursive-view" class="rounded-xl border border-amber-200/80 bg-white/75 px-4 py-3 flex flex-col gap-1"></div>
 
-                <div class="flex items-center justify-between gap-2 mt-3">
+                <div class="flex items-center justify-between gap-2 mt-3 shrink-0">
                     <button id="btn-replay-ink" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200/70 cursor-pointer">
                         Replay Ink
                     </button>
@@ -874,11 +868,35 @@
 
         function renderCursiveLines(text, animate = true) {
             cursiveView.innerHTML = '';
-            const lines = (text || ' ').split('\n');
-            const spans = lines.map((line) => {
+            cursiveView.scrollTop = 0;
+
+            const rawLines = (text || ' ').split('\n');
+            const wrappedLines = [];
+            const maxCharsPerLine = 48;
+
+            rawLines.forEach((line) => {
+                if (!line.trim()) {
+                    wrappedLines.push(' ');
+                    return;
+                }
+                const words = line.split(/\s+/);
+                let current = '';
+                for (const word of words) {
+                    const candidate = current ? `${current} ${word}` : word;
+                    if (candidate.length <= maxCharsPerLine) {
+                        current = candidate;
+                    } else {
+                        if (current) wrappedLines.push(current);
+                        current = word;
+                    }
+                }
+                if (current) wrappedLines.push(current);
+            });
+
+            const spans = wrappedLines.map((line) => {
                 const span = document.createElement('span');
                 span.className = 'cursive-line';
-                span.textContent = line || ' ';
+                span.textContent = line;
                 cursiveView.appendChild(span);
                 return span;
             });
@@ -891,7 +909,10 @@
             spans.forEach((span, idx) => {
                 openTimers.push(setTimeout(() => {
                     span.classList.add('written');
-                }, idx * 520));
+                    if (idx > 2) {
+                        cursiveView.scrollTop = cursiveView.scrollHeight;
+                    }
+                }, idx * 440));
             });
         }
 
@@ -909,9 +930,7 @@
             overlay.classList.add('open');
 
             openTimers.push(setTimeout(() => overlay.classList.add('stage-open'), 420));
-
             openTimers.push(setTimeout(() => overlay.classList.add('stage-unfold'), 1020));
-
             openTimers.push(setTimeout(() => renderCursiveLines(cfg.message, true), 1750));
         }
 
